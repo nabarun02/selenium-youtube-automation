@@ -10,6 +10,7 @@ import org.openqa.selenium.logging.LogType;
 import org.openqa.selenium.logging.LoggingPreferences;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeTest;
@@ -64,4 +65,28 @@ public class TestCases extends ExcelDataProvider{ // Lets us read the data
                 driver.quit();
 
         }
+
+        @Test
+        public void testCase01(){
+
+                Wrappers wrapper = new Wrappers(driver);
+
+                boolean status = false;
+
+                wrapper.navigateToSite();
+
+                String currentUrl = driver.getCurrentUrl();
+
+                Assert.assertTrue(currentUrl.contains("youtube"), "Url doesn't contain youtube.");
+
+                status = wrapper.scrollDownInSectionToElement("//div[contains(@id, 'sections')] ", "//a[@href = 'https://www.youtube.com/about/']");
+
+                Assert.assertTrue(status, "Not redirected to 'About' page.");
+
+                String message = wrapper.getElementMessage("//section[contains(@class, 'content')]");
+
+                System.out.println("Message : " + message);
+
+        }
+
 }
