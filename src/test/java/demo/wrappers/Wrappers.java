@@ -40,6 +40,26 @@ public class Wrappers {
         }
     }
 
+    public boolean clickByXpath(String xPath){
+
+        try{
+
+            WebElement element = driver.findElement(By.xpath(xPath));
+            element.click();
+
+            return true;
+
+        }
+
+        catch(Exception e){
+
+            System.out.println("Failed to click on the element : " + e.getMessage());
+
+            return false;
+
+        }
+    }
+
     //method for scrolling down into a section to reach a particular element
     public boolean scrollDownInSectionToElement(String sectionPath, String elementPath){
 
@@ -93,7 +113,7 @@ public class Wrappers {
 
             js.executeScript("arguments[0].scrollIntoView(true)", element);
 
-            String text = element.getText();
+            String text = element.getText().trim();
 
             return text;
 
@@ -105,6 +125,24 @@ public class Wrappers {
 
             return "";
 
+        }
+    }
+
+    public String getElementText(String xPath){
+
+        try{
+
+            WebElement element = driver.findElement(By.xpath(xPath));
+
+            return element.getText().trim();
+            
+        }
+        
+        catch(Exception e){
+
+            System.out.println("Failed to fetch the element text : " + e.getMessage());
+
+            return "";
         }
     }
 

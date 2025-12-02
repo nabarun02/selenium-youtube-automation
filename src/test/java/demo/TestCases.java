@@ -18,6 +18,9 @@ import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Level;
 
 import demo.utils.ExcelDataProvider;
@@ -66,7 +69,7 @@ public class TestCases extends ExcelDataProvider{ // Lets us read the data
 
         }
 
-        @Test
+        @Test(description = "Test Case to check if we are on the correct url and print the message on the About page")
         public void testCase01(){
 
                 Wrappers wrapper = new Wrappers(driver);
@@ -87,6 +90,42 @@ public class TestCases extends ExcelDataProvider{ // Lets us read the data
 
                 System.out.println("Message : " + message);
 
+        }
+
+        @Test(description = "Test case to verify the extreme right movie details on the top selling section of movies page")
+        public void testCase02(){
+
+                Wrappers wrapper = new Wrappers(driver);
+
+                boolean status = false;
+
+                wrapper.navigateToSite();
+
+                status = wrapper.clickByXpath("//yt-formatted-string[normalize-space(text()) = 'Movies']");
+
+                Assert.assertTrue(status, "Failed to click on Movies tab!");
+
+                status = wrapper.clickUntilEnd("//span[normalize-space(text()) = 'Top selling']/ancestor::div[contains(@id, 'dismissible')]" +
+                                               "//div[contains(@id, 'right-arrow')]//div[contains(@class, 'fill')]");
+        
+                Assert.assertTrue(status, "Failed to reach the extreme right!");
+
+                String ageLimitSign = wrapper.getElementText("(//span[normalize-space(text()) = 'Top selling']/ancestor::div[contains(@id, 'dismissible')]" +
+                                                             "//ytd-grid-movie-renderer[last()]//ytd-badge-supported-renderer//div[contains(@class, 'text')])[2]");
+
+                SoftAssert softAssert = new SoftAssert();
+
+                softAssert.assertTrue(ageLimitSign.equals("A"), "Movie is not marked 'A' for mature!");
+
+                String genre = wrapper.getElementText("//span[normalize-space(text()) = 'Top selling']/ancestor::div[contains(@id, 'dismissible')]" +
+                                                       "//ytd-grid-movie-renderer[last()]//span[contains(@class, ' style')]").split("•")[0].trim(); 
+                
+                List<String> genres = new ArrayList<>(Arrays.asList("Comedy", "Animation", "Drame"));      
+                
+                softAssert.assertTrue(genres.contains(genre), "The genre of the extreme right movie is not in the defined list!");
+        
+                softAssert.assertAll();
+        
         }
 
 }
