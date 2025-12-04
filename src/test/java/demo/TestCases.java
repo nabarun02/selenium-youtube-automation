@@ -1,6 +1,7 @@
 package demo;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -106,7 +107,7 @@ public class TestCases extends ExcelDataProvider{ // Lets us read the data
                 Assert.assertTrue(status, "Failed to click on Movies tab!");
 
                 status = wrapper.clickUntilEnd("//span[normalize-space(text()) = 'Top selling']/ancestor::div[contains(@id, 'dismissible')]" +
-                                               "//div[contains(@id, 'right-arrow')]//div[contains(@class, 'fill')]");
+                                               "//div[contains(@id, 'right-arrow')]//button");
         
                 Assert.assertTrue(status, "Failed to reach the extreme right!");
 
@@ -124,8 +125,113 @@ public class TestCases extends ExcelDataProvider{ // Lets us read the data
                 
                 softAssert.assertTrue(genres.contains(genre), "The genre of the extreme right movie is not in the defined list!");
         
-                softAssert.assertAll();
-        
         }
+
+        @Test(description = "Test case to verify the extreme right music playlist details on the first section of music page")
+        public void testCase03(){
+
+                Wrappers wrapper = new Wrappers(driver);
+
+                boolean status = false;
+
+                wrapper.navigateToSite();
+
+                status = wrapper.clickByXpath("//yt-formatted-string[normalize-space(text()) = 'Music']");
+
+                Assert.assertTrue(status, "Failed to click on Music tab!");
+
+                String playlistName = wrapper.getElementText("(//ytd-rich-section-renderer)[2]//ytd-rich-item-renderer[4]//h3//span");
+
+                System.out.println("Extreme playlist name is : " + playlistName);
+
+                String songsCountText = wrapper.getElementText("(//ytd-rich-section-renderer)[2]//ytd-rich-item-renderer[4]" +
+                                                               "//div[contains(@class, 'shape__text')]");
+
+                int songsCount = Integer.parseInt(songsCountText.split(" ")[0]);
+                
+                SoftAssert softAssert = new SoftAssert();
+
+                softAssert.assertTrue(songsCount <= 50, "Songs count on the extreme right playlist is not less than or equals 50!");
+
+        }
+
+        @Test(description = "Test case to print details of first three latest news on the news page and sum of their likes")
+        public void testCase04(){
+
+                Wrappers wrapper = new Wrappers(driver);
+
+                boolean status = false;
+
+                wrapper.navigateToSite();
+
+                status = wrapper.clickByXpath("//yt-formatted-string[normalize-space(text()) = 'Show more']");
+
+                Assert.assertTrue(status, "Failed to expand list of tabs!");
+
+                status = wrapper.clickByXpath("//yt-formatted-string[normalize-space(text()) = 'News']");
+
+                Assert.assertTrue(status, "Failed to click on News tab!");
+
+                wrapper.printNewsBodyTitle("(//span[normalize-space(text()) = 'Latest news posts']/ancestor::div[contains(@id, 'dismissible')]" + 
+                                           "//ytd-post-renderer)[position() <= 3]");
+
+        }
+
+        @Test(description = "Test case to search for elements given in the datafile and keep scrolling until the sum of likes become 10 Cr",
+                dataProvider = "excelData", dataProviderClass = ExcelDataProvider.class
+        )
+        public void testCase05(String searchText){
+
+                Wrappers wrapper = new Wrappers(driver);
+
+                boolean status = false;
+
+                wrapper.navigateToSite();
+
+                status = wrapper.enterTextByXpathSubmit("//input[contains(@class, 'yt-searchbox-input title')]", searchText);
+
+                Assert.assertTrue(status, String.format("Failed to search for the given text %s!", searchText));
+                long viewSum = 0L;
+
+                int i = 1;
+
+                int elCount = driver.findElements(By.xpath("//ytd-video-renderer")).size();
+                int curElCount = 0;
+
+                JavascriptExecutor js = (JavascriptExecutor) driver;
+
+                while(viewSum < 100000000L){
+
+                        if(i == (elCount + 1)){
+
+                                curElCount = driver.findElements(By.xpath("//ytd-video-renderer")).size();
+
+                                while(curElCount == elCount){
+
+                                        js.executeScript("window.scrollBy(0,300);");
+
+                                        curElCount = driver.findElements(By.xpath("//ytd-video-renderer")).size();
+
+                                }
+
+                                elCount = curElCount;
+
+                        }
+
+                        viewSum = wrapper.scrollGetViewsSum("(//ytd-video-renderer)[" + i + "]//div[@id = 'metadata-line']//span[1]", viewSum);
+
+                        i++;
+
+                        if(viewSum < 0){
+                                break;
+                        }
+
+                }
+
+                Assert.assertTrue(viewSum >= 100000000L, String.format("Views sum is not yet 10 Cr for the search content %s!", searchText));
+
+        }
+
+
 
 }

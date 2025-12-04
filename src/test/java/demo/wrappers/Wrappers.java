@@ -19,12 +19,20 @@ public class Wrappers {
 
     ChromeDriver driver;
 
-    JavascriptExecutor js = (JavascriptExecutor) driver;
+    JavascriptExecutor js;
+
+    WebDriverWait wait;
 
     String siteUrl = "https://www.youtube.com/";
 
     public Wrappers(ChromeDriver driver){
+        
         this.driver = driver;
+
+        this.js = (JavascriptExecutor) driver;
+
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
     }
 
     public void navigateToSite(){
@@ -44,6 +52,8 @@ public class Wrappers {
 
         try{
 
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xPath)));
+
             WebElement element = driver.findElement(By.xpath(xPath));
             element.click();
 
@@ -54,6 +64,30 @@ public class Wrappers {
         catch(Exception e){
 
             System.out.println("Failed to click on the element : " + e.getMessage());
+
+            return false;
+
+        }
+    }
+
+    public boolean enterTextByXpathSubmit(String xPath, String text){
+
+        try{
+
+            WebElement element = driver.findElement(By.xpath(xPath));
+
+            element.clear();
+            element.sendKeys(text);
+
+            element.sendKeys(Keys.ENTER);
+
+            return true;
+
+        }
+
+        catch(Exception e){
+
+            System.out.println("Failed to enter/submit text : " + e.getMessage());
 
             return false;
 
@@ -132,6 +166,8 @@ public class Wrappers {
 
         try{
 
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xPath)));
+
             WebElement element = driver.findElement(By.xpath(xPath));
 
             return element.getText().trim();
@@ -151,10 +187,16 @@ public class Wrappers {
 
         try{
 
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xPath)));
+
             WebElement sideArrow = driver.findElement(By.xpath(xPath));
 
             while(sideArrow.isDisplayed()){
+                
                 sideArrow.click();
+            
+                Thread.sleep(500);
+            
             }
 
             return true;
@@ -178,26 +220,88 @@ public class Wrappers {
 
             long likes = 0;
 
+            wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(By.xpath(xPath)));
+
             List<WebElement> elements = driver.findElements(By.xpath(xPath));
 
             for(WebElement element : elements){
 
-                String title = element.findElement(By.xpath("xPath")).getText().trim();
-                String body = element.findElement(By.xpath("xPath")).getText().trim();
+                String title = element.findElement(By.xpath(".//div[@id = 'header']")).getText().trim();
+                String body = element.findElement(By.xpath(".//div[@id = 'post-text']")).getText().trim();
 
-                likes = likes + Integer.parseInt(driver.findElement(By.xpath("xPath")).getText().trim());
+                likes = likes + Integer.parseInt(element.findElement(By.xpath(".//span[@id = 'vote-count-middle']")).getText().trim());
 
                 System.out.println(title + " " + body);
 
             }
 
-            System.out.println(likes);
+            System.out.println("Sum of likes : " + likes);
 
         }
 
         catch(Exception e){
 
             System.out.println("Failed to fetch details : " + e.getMessage());
+
+        }
+
+    }
+
+    //method to scroll to views count element of a video, then sum with the given sum and return
+    public long scrollGetViewsSum(String xPath, long viewSum){
+
+        try{
+
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath(xPath)));
+
+            WebElement viewsElement = driver.findElement(By.xpath(xPath));
+
+            js.executeScript("arguments[0].scrollIntoView(true);", viewsElement);
+
+            String viewsText = viewsElement.getText().trim().split(" ")[0];
+
+            double viewsCount = Double.parseDouble(viewsText.replaceAll("[A-Za-z]", ""));
+
+            String symbol = viewsText.replaceAll("[^A-Za-z]", "");
+
+            switch (symbol) {
+                
+                case "K":
+
+                    viewSum += (viewsCount * 1000L);
+                    break;
+
+                case "M":
+
+                    viewSum += (viewsCount * 1000000L);
+                    break;
+
+                case "B":
+
+                    viewSum += (viewsCount * 1000000000L);
+                    break;
+
+                case "T":
+
+                    viewSum += (viewsCount * 1000000000000L);
+                    break;
+
+            }
+
+            return viewSum;
+
+
+        }
+        
+        catch(Exception e){
+
+            if(e.getMessage().contains("waiting for visibility of element")){
+
+            }
+
+            System.out.println("Failed to sum the views : " + e.getMessage());
+
+            return -1;
 
         }
 
